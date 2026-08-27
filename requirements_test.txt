@@ -1,0 +1,9 @@
+# Pinned exactly: pytest-homeassistant-custom-component re-exports Home
+# Assistant's private test API, which has no stability guarantee between
+# releases. Dependabot bumps this weekly and the Canary workflow warns us when
+# the newest release breaks something. See CONTRIBUTING.md.
+pytest-homeassistant-custom-component==0.13.357
+
+# The integration's own manifest.json requirement. PHACC installs Home
+# Assistant, but nothing installs what the integration itself declares.
+keba-kecontact==4.3.0

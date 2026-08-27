@@ -8,6 +8,20 @@ This custom component integrates Keba charging stations into Home Assistant. The
 
 Copy content of custom_components to your local custom_components folder and add it via config flow.
 
+## Development
+
+Tests run with two commands, on Python 3.14 on Linux or macOS (the Home
+Assistant test harness cannot run on Windows - use WSL2, the bundled
+devcontainer, or Docker):
+
+```bash
+pip install -r requirements_test.txt
+pytest
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the details, including how to
+update entity snapshots.
+
 ## Support Development
 
 ### Paypal
