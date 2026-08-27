@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
+          # The dependency file is not named requirements.txt, which is
+          # all setup-python looks for by default.
+          cache-dependency-path: requirements_test.txt
 
       - name: Install test requirements
         run: pip install -r requirements_test.txt
