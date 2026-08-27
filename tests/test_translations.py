@@ -17,7 +17,6 @@ import pathlib
 import pytest
 import yaml
 
-from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.translation import async_get_translations
 

@@ -12,7 +12,6 @@ from keba_kecontact.connection import SetupError
 import pytest
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
@@ -24,27 +23,51 @@ from .const import P30_ID, P30_IP, VARIANTS
 # platform owns.
 EXPECTED_SERVICES = {
     "p30_x_series": {
-        "set_failsafe", "set_current", "set_charging_power", "set_output",
-        "x2", "x2src", "set_energy", "start", "stop",
+        "set_failsafe",
+        "set_current",
+        "set_charging_power",
+        "set_output",
+        "x2",
+        "x2src",
+        "set_energy",
+        "start",
+        "stop",
     },
     "p30_de": {
-        "set_failsafe", "set_current", "set_charging_power", "set_output",
-        "x2", "x2src", "start", "stop",
+        "set_failsafe",
+        "set_current",
+        "set_charging_power",
+        "set_output",
+        "x2",
+        "x2src",
+        "start",
+        "stop",
     },
     "p20_e_series": {
-        "set_failsafe", "set_current", "set_charging_power", "set_output",
-        "x2", "x2src",
+        "set_failsafe",
+        "set_current",
+        "set_charging_power",
+        "set_output",
+        "x2",
+        "x2src",
     },
     "bmw_connect": {
-        "set_failsafe", "set_current", "set_charging_power", "set_energy",
-        "start", "stop",
+        "set_failsafe",
+        "set_current",
+        "set_charging_power",
+        "set_energy",
+        "start",
+        "stop",
     },
     "unknown_vendor": {"set_failsafe", "set_current", "set_charging_power"},
 }
 
 
 async def test_setup_and_unload(
-    hass: HomeAssistant, keba_station, setup_integration, device_registry: dr.DeviceRegistry
+    hass: HomeAssistant,
+    keba_station,
+    setup_integration,
+    device_registry: dr.DeviceRegistry,
 ) -> None:
     """A reachable station sets up, registers a device, and unloads again."""
     await keba_station()
@@ -87,7 +110,10 @@ async def test_registered_services_per_variant(
 
 
 async def test_service_call_reaches_the_station(
-    hass: HomeAssistant, keba_station, setup_integration, device_registry: dr.DeviceRegistry
+    hass: HomeAssistant,
+    keba_station,
+    setup_integration,
+    device_registry: dr.DeviceRegistry,
 ) -> None:
     """A device-targeted service call is dispatched to the right station."""
     station = await keba_station()
@@ -118,13 +144,18 @@ async def test_service_call_with_unknown_device_is_silent(
     await setup_integration()
 
     await hass.services.async_call(
-        DOMAIN, "set_current", {"device_id": "does-not-exist", "current": 10},
+        DOMAIN,
+        "set_current",
+        {"device_id": "does-not-exist", "current": 10},
         blocking=True,
     )
 
 
 async def test_rfid_from_options_is_injected(
-    hass: HomeAssistant, keba_station, setup_integration, device_registry: dr.DeviceRegistry
+    hass: HomeAssistant,
+    keba_station,
+    setup_integration,
+    device_registry: dr.DeviceRegistry,
 ) -> None:
     """`start` picks up the RFID tag configured in the options flow."""
     station = await keba_station()
@@ -161,9 +192,7 @@ async def test_services_are_removed_even_when_unload_fails(
     async def _fail_unload(*args, **kwargs) -> bool:
         return False
 
-    monkeypatch.setattr(
-        hass.config_entries, "async_unload_platforms", _fail_unload
-    )
+    monkeypatch.setattr(hass.config_entries, "async_unload_platforms", _fail_unload)
 
     assert not await hass.config_entries.async_unload(entry.entry_id)
 

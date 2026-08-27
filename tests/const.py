@@ -34,8 +34,8 @@ def load_variant(name: str) -> dict[str, Any]:
 # hardware it is.
 VARIANTS = (
     "p30_x_series",  # KC P30, meter + display + authorisation + data logger
-    "p30_de",        # KC P30-DE special case: no meter, no display
+    "p30_de",  # KC P30-DE special case: no meter, no display
     "p20_e_series",  # KC P20 e-series: no meter, no data logger, no auth
-    "bmw_connect",   # BMW branding: meter + auth, but no output/x2/x2src
-    "unknown_vendor",  # unparseable vendor: minimum service set + warning
+    "bmw_connect",  # BMW branding: meter + auth, but no output/x2/x2src
+    "unknown_vendor",  # unparsable vendor: minimum service set + warning
 )
