@@ -24,14 +24,32 @@ from keba_kecontact.charging_station import ChargingStation
 from keba_kecontact.charging_station_info import ChargingStationInfo
 from keba_kecontact.connection import KebaKeContact
 import pytest
+from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.syrupy import (
+    HomeAssistantSnapshotExtension,
+)
 
 from custom_components.keba.const import DOMAIN
 
 from .const import COMPONENT, P30_ID, P30_IP, P30_TITLE, load_variant
+
+
+@pytest.fixture
+def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
+    """Install Home Assistant's syrupy extension.
+
+    pytest-homeassistant-custom-component provides this fixture too, but
+    syrupy's own plugin registers a `snapshot` fixture after it and wins.
+    Without this override, snapshots serialise raw `RegistryEntry` reprs -
+    including `created_at`, `modified_at` and random registry ids - so they
+    generate cleanly and then fail on the very next run. A conftest fixture
+    takes precedence over both plugins.
+    """
+    return snapshot.use_extension(HomeAssistantSnapshotExtension)
 
 
 @pytest.fixture(autouse=True)
