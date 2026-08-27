@@ -1,2 +1,6 @@
 __pycache__
 .vscode
+.venv
+.coverage
+coverage.xml
+.pytest_cache

@@ -1,0 +1,29 @@
+name: Canary
+
+# Early warning that Home Assistant changed something underneath us.
+# pytest-homeassistant-custom-component exposes core's *private* test API, so
+# the pinned version in requirements_test.txt is deliberate; this job runs
+# against the newest release and is allowed to fail.
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  latest-phacc:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install newest PHACC
+        run: |
+          pip install pytest-homeassistant-custom-component
+          pip install "$(grep -E '^keba-kecontact' requirements_test.txt)"
+      - name: Run tests
+        run: pytest tests -q

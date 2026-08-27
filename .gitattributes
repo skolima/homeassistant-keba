@@ -1,0 +1,3 @@
+# Home Assistant CI (and the pre-commit hooks) run on Linux; without this a
+# Windows checkout gets CRLF and yamllint fails on every YAML file.
+* text=auto eol=lf

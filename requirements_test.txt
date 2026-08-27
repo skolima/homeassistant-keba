@@ -1,0 +1,9 @@
+# Pinned exactly: PHACC exposes Home Assistant's private test API, which has no
+# stability guarantee across HA releases. Bumped by Dependabot; the canary job
+# runs against the newest release as an early warning.
+pytest-homeassistant-custom-component==0.13.357
+
+# The integration's own manifest.json requirements: PHACC installs Home
+# Assistant, but nothing installs what the integration itself declares.
+# Kept in sync with manifest.json by tests/test_requirements.py.
+keba-kecontact==4.3.0

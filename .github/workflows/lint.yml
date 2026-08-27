@@ -1,0 +1,22 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      # The repository already ships a strict .pre-commit-config.yaml
+      # (ruff, mypy --strict, codespell, yamllint, prettier). Nothing has ever
+      # run it in CI.
+      - uses: pre-commit/action@v3.0.1

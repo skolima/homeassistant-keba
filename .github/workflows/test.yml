@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Python 3.14 is not a preference: pytest-homeassistant-custom-component
+      # requires it, and Home Assistant's test harness cannot run on Windows at
+      # all (homeassistant.runner imports the POSIX-only fcntl module).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install test requirements
+        run: pip install -r requirements_test.txt
+
+      - name: Run tests
+        run: >-
+          pytest tests
+          --cov=custom_components/keba
+          --cov-report=term-missing
+          --cov-report=xml
+          --cov-fail-under=95
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          {
+            echo '### Coverage'
+            echo '```'
+            coverage report --include="custom_components/keba/*"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
