@@ -36,7 +36,7 @@ jobs:
           --cov=custom_components/keba
           --cov-report=term-missing
           --cov-report=xml
-          --cov-fail-under=86
+          --cov-fail-under=95
 
       - name: Coverage summary
         if: always()

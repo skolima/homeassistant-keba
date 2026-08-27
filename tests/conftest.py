@@ -1,8 +1,22 @@
-"""Fixtures for Keba integration tests."""
+"""Fixtures for Keba integration tests.
+
+There are two layers, used for different things:
+
+* `mock_keba_connection` replaces the whole `KebaKeContact` connection with an
+  autospec double. Config-flow and entry-lifecycle tests use it, because there
+  the library's behaviour is irrelevant and only this integration's branching
+  matters.
+* `keba_station` builds *real* `ChargingStationInfo` and `ChargingStation`
+  objects out of the committed report fixtures and drives them through the
+  library's real parsing via `datagram_received()`. Platform tests use it, so
+  that entity states are derived the way they are on real hardware. No sockets
+  are involved: the only stubbed thing is the outbound `send()`.
+"""
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Callable, Coroutine, Generator
+import json
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, create_autospec, patch
 
@@ -12,11 +26,12 @@ from keba_kecontact.connection import KebaKeContact
 import pytest
 
 from homeassistant.const import CONF_HOST
+from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.keba.const import DOMAIN
 
-from .const import COMPONENT, P30_ID, P30_IP, P30_TITLE
+from .const import COMPONENT, P30_ID, P30_IP, P30_TITLE, load_variant
 
 
 @pytest.fixture(autouse=True)
@@ -106,3 +121,56 @@ def mock_keba_connection() -> Generator[AsyncMock]:
         f"{COMPONENT}.create_keba_connection", AsyncMock(return_value=connection)
     ):
         yield connection
+
+
+@pytest.fixture
+def keba_station(
+    hass: HomeAssistant, mock_keba_connection: AsyncMock
+) -> Callable[..., Coroutine[Any, Any, ChargingStation]]:
+    """L2: build a real ChargingStation for a variant, wired into the L1 double.
+
+    `periodic_request=False` is not optional: `ChargingStation.__init__`
+    otherwise schedules a self-rescheduling polling task on the event loop,
+    which trips Home Assistant's lingering-task assertions at teardown.
+    """
+    stations: dict[str, ChargingStation] = {}
+
+    async def _make(
+        variant: str = "p30_x_series",
+        host: str = P30_IP,
+        feed: tuple[str, ...] = ("report_2", "report_3"),
+    ) -> ChargingStation:
+        corpus = load_variant(variant)
+        info = ChargingStationInfo(host, corpus["report_1"])
+        station = ChargingStation(
+            mock_keba_connection, info, hass.loop, periodic_request=False
+        )
+        for report in feed:
+            if report in corpus:
+                await station.datagram_received(json.dumps(corpus[report]))
+
+        stations[host] = station
+        mock_keba_connection.setup_charging_station.return_value = station
+        mock_keba_connection.get_charging_station.side_effect = stations.get
+        mock_keba_connection.get_charging_stations.return_value = list(
+            stations.values()
+        )
+        mock_keba_connection.get_device_info.return_value = info
+        return station
+
+    return _make
+
+
+@pytest.fixture
+async def setup_integration(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> Callable[[], Coroutine[Any, Any, MockConfigEntry]]:
+    """Add the config entry to hass and set it up."""
+
+    async def _setup() -> MockConfigEntry:
+        mock_config_entry.add_to_hass(hass)
+        await hass.config_entries.async_setup(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+        return mock_config_entry
+
+    return _setup
